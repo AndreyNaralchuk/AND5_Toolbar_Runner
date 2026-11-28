@@ -21,6 +21,12 @@ A Windows system tray toolbar. The tray icon opens a menu. The menu is built fro
 
 **Latest version: [v2026.11.25](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/tag/v2026.11.25)** - [Download `.exe`](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/latest/download/AND5_Toolbar_Runner.exe) (Windows x64, one file, no installer). All versions: [GitHub Releases](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases).
 
+## UI example
+
+Left or right click on the tray icon. The menu comes from `AND5_toolbar.xml`.
+
+![UI example: tray menu of AND5_Toolbar_Runner](docs/UI_Example.png)
+
 ## Install with PowerShell
 
 Run in a normal PowerShell window. The script downloads the program to `%LOCALAPPDATA%\AND5_Toolbar_Runner`, adds a shortcut to autostart and starts the program.
@@ -51,12 +57,6 @@ The program needs the variable `AND5_SCRIPTS_HOME` (folder with `AND5_toolbar.xm
 ```
 
 To remove the program: delete the folder `%LOCALAPPDATA%\AND5_Toolbar_Runner` and the shortcut `AND5_Toolbar_Runner.lnk` in `shell:startup`.
-
-## UI example
-
-Left or right click on the tray icon. The menu comes from `AND5_toolbar.xml`.
-
-![UI example: tray menu of AND5_Toolbar_Runner](docs/UI_Example.png)
 
 ## Features
 
