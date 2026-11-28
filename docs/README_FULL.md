@@ -33,7 +33,6 @@ The folder `AND5_SCRIPTS_HOME` in the repository is a working sample of the scri
 8. [Build](#build)
 9. [Run](#run)
 10. [Status](#status)
-11. [Differences from the PowerShell version](#differences-from-the-powershell-version)
 
 ---
 
@@ -68,8 +67,6 @@ The toolbar menu of the running program:
 | Paths | `GetEnvironmentVariableW`, `PathCchCombine` |
 | Start | `ShellExecuteExW`, verb `runas` |
 | Build | CMake + MSVC (Visual Studio 2022), `/MT`, Unicode, `/W4`, SubSystem Windows |
-
-Code samples: `F:\DEV_HOME\SystemInformer_SRC` — `SystemInformer\notifico.c` (tray), `phlib\icotobmp.c` (icon → bitmap).
 
 ---
 
@@ -115,6 +112,31 @@ How the item type (`AND5_TB_KIND`) is found:
 | `name` = `Exit` | `AND5_TbExit` |
 | else | `AND5_TbNone` (submenu group only) |
 
+A `<menu>` with a `<command>` and a `<submenu>`: the command is the first line of the submenu (Win32 limit). Items are found by `Id`, so equal names do not conflict. The command is `powershell.exe -Command "& '<path>'"`, so paths with spaces work.
+
+### Minimum for a working file
+
+- Needed: one `<menu>` with `<name>`. The root tag name is not checked.
+- Not needed: `<icon>`, `<command>`, `<submenu>`.
+- Not allowed: `<!DOCTYPE>` (DTD is prohibited).
+- `<name>Exit</name>` without `<command>` closes the program. `<name>About</name>` without `<command>` shows the About window.
+- An item with a name but no `<command>` (and not About or Exit) is shown, but a click does nothing.
+- If the XML is broken, missing, or has no `<menu>`, the program shows a fallback menu with `About` and `Exit` only.
+
+Smallest useful file:
+
+```xml
+<toolbar>
+	<menu>
+		<name>Task Manager</name>
+		<command>AND5_com\daily_scripts\Task_Manager.bat</command>
+	</menu>
+	<menu>
+		<name>Exit</name>
+	</menu>
+</toolbar>
+```
+
 ---
 
 ## Environment variables and paths
@@ -128,14 +150,14 @@ How the item type (`AND5_TB_KIND`) is found:
 - Command `AND5_SCRIPTS_ROOT#BIN\tcpview64.exe` → `%AND5_SCRIPTS_ROOT%\BIN\tcpview64.exe`.
 - If there is no tray icon, the built-in icon from the resources is used (`AND5_SCRIPTS_HOME\AND5_com\toolbar\AND5_ok.ico`, put into the exe at build time by `src\AND5_app.rc`).
 - If `AND5_SCRIPTS_ROOT` is not set, the root is `AND5_SCRIPTS_HOME` (or the XML folder, if the XML is given as an argument). The program also sets `AND5_SCRIPTS_ROOT` for itself, so that `AND5_SCRIPTS_ROOT#...` commands and the scripts find it. Without this the menu shows no icons.
-- In the repository both variables point to one folder: `F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner\AND5_SCRIPTS_HOME`. The XML is directly in the scripts root.
+- In the repository both variables point to one folder: `AND5_SCRIPTS_HOME` in the repository folder. The XML is directly in the scripts root.
 
-To test on this copy:
+To test on this copy (in the repository folder):
 
 ```powershell
-$env:AND5_SCRIPTS_ROOT = "F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner\AND5_SCRIPTS_HOME"
+$env:AND5_SCRIPTS_ROOT = (Resolve-Path .\AND5_SCRIPTS_HOME).Path
 $env:AND5_SCRIPTS_HOME = $env:AND5_SCRIPTS_ROOT
-F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner\bin\AND5_Toolbar_Runner.exe
+.\bin\AND5_Toolbar_Runner.exe
 ```
 
 ---
@@ -143,7 +165,7 @@ F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner\bin\AND5_Toolbar_Runner.exe
 ## Repository layout
 
 ```
-F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner\
+AND5_Toolbar_Runner\
 ├── CMakeLists.txt
 ├── README.md                        short description
 ├── SysTool_Design_Summary.md        design summary: goal, modules, layers
@@ -159,7 +181,7 @@ F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner\
 ├── AND5_SCRIPTS_HOME\               working sample of the scripts root
 │   ├── AND5_toolbar.xml             menu description
 │   ├── AND5_com\                    common scripts and icons
-│   │   └── toolbar\                 toolbar scripts, icons, original PowerShell version
+│   │   └── toolbar\                 toolbar scripts and icons
 │   ├── AND5_de\                     development scripts (BMIDE, Eclipse, JD-GUI, SQL)
 │   └── BIN\                         programs (Autoruns, TCP View, Bginfo)
 └── src\
@@ -378,16 +400,16 @@ flowchart TD
 
 Needed: Visual Studio 2022 with the workload "Desktop development with C++" (it includes CMake).
 
-From Developer PowerShell for VS 2022:
+From Developer PowerShell for VS 2022, in the repository folder:
 
 ```powershell
-cmake -S F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner -B F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner\build -G "Visual Studio 17 2022" -A x64
-cmake --build F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner\build --config Release
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
 ```
 
 Result: `bin\AND5_Toolbar_Runner.exe`. One file, no installer. The folder `build` has only intermediate files.
 
-Or: Visual Studio → "Open Folder" → `F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner`.
+Or: Visual Studio → "Open Folder" → the repository folder `AND5_Toolbar_Runner`.
 
 ---
 
@@ -398,7 +420,38 @@ AND5_Toolbar_Runner.exe                     # XML from %AND5_SCRIPTS_HOME%
 AND5_Toolbar_Runner.exe D:\path\my.xml      # custom XML
 ```
 
-For autostart at logon: a shortcut in `shell:startup` or a task in Task Scheduler (as the `.ps1` is started now).
+For autostart at logon: a shortcut in `shell:startup` or a task in Task Scheduler.
+
+### Install with PowerShell
+
+Run in a normal PowerShell window. The script downloads the program to `%LOCALAPPDATA%\AND5_Toolbar_Runner`, adds a shortcut to autostart and starts the program.
+
+```powershell
+$dir = Join-Path $env:LOCALAPPDATA 'AND5_Toolbar_Runner'
+$exe = Join-Path $dir 'AND5_Toolbar_Runner.exe'
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+
+# Download the latest release
+Invoke-WebRequest -Uri 'https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/latest/download/AND5_Toolbar_Runner.exe' -OutFile $exe
+
+# Autostart shortcut
+$lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'AND5_Toolbar_Runner.lnk'
+$sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+$sc.TargetPath = $exe
+$sc.WorkingDirectory = $dir
+$sc.Save()
+
+# Start now
+Start-Process $exe
+```
+
+The program needs the variable `AND5_SCRIPTS_HOME` (folder with `AND5_toolbar.xml`), or a path to the XML file as the first argument. Set the variable once:
+
+```powershell
+[Environment]::SetEnvironmentVariable('AND5_SCRIPTS_HOME', 'D:\path\AND5_SCRIPTS_HOME', 'User')
+```
+
+To remove the program: delete the folder `%LOCALAPPDATA%\AND5_Toolbar_Runner` and the shortcut `AND5_Toolbar_Runner.lnk` in `shell:startup`.
 
 ---
 
@@ -422,17 +475,3 @@ Next steps:
 - [x] `MenuLoadIcon`: `.ico` → 32-bit PARGB `HBITMAP` (`AND5_icon.c`).
 - [ ] Single instance (named mutex).
 - [ ] Reload XML without restart (menu item or file watch).
-
----
-
-## Differences from the PowerShell version
-
-| PowerShell | C |
-|---|---|
-| WinForms `ContextMenuStrip`, `NotifyIcon` | Win32 `HMENU`, `Shell_NotifyIconW` |
-| A `menu` item with a command and a submenu can be clicked itself | The command is the first line of the submenu (Win32 limit) |
-| Command found by the item name (`$command_mapper`) | Found by `Id`: equal names do not conflict |
-| `Start-Process powershell.exe <path>` | `powershell.exe -Command "& '<path>'"`: paths with spaces work |
-| Console hidden with `ShowWindowAsync` | Not needed: SubSystem Windows, no console |
-| Needs `AND5_options.ini` and `0__AND5_functions.ps1` | Does not need them |
-| The icon does not come back after an Explorer restart | It comes back (`TaskbarCreated`) |

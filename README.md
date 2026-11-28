@@ -10,27 +10,16 @@ Full description: [docs/README_FULL.md](docs/README_FULL.md).
 ![XML](https://img.shields.io/badge/XML%20%28XmlLite%29-%23005FAD.svg?style=for-the-badge&logo=xml&logoColor=white)
 ![Markdown](https://img.shields.io/badge/markdown-%23000000.svg?style=for-the-badge&logo=markdown&logoColor=white)
 ![Mermaid](https://img.shields.io/badge/Mermaid-%23FF3670.svg?style=for-the-badge&logo=mermaid&logoColor=white)
+
 <hr>
 
 A Windows system tray toolbar. The tray icon opens a menu. The menu is built from `AND5_toolbar.xml`. A menu item runs a script or program as administrator.
 
-**Status: working.** Open items: single instance, and XML reload without restart.
+**Status: working.** Built with MSVC, `/W4`, 0 warnings. Open items: single instance, and XML reload without restart.
 
 ## Download
 
-**Latest version: [v2026.11.25](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/tag/v2026.11.25)**
-
-| Platform | File | Instruction |
-|---|---|---|
-| Windows x64 | [Download `.exe`](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/latest/download/AND5_Toolbar_Runner.exe) | Run `AND5_Toolbar_Runner.exe`. One file, no installer. |
-
-**All versions:** [GitHub Releases](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases)
-
-## UI example
-
-The tray menu of the running program:
-
-![UI example: tray menu of AND5_Toolbar_Runner](docs/UI_Example.png)
+**Latest version: [v2026.11.25](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/tag/v2026.11.25)** - [Download `.exe`](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/latest/download/AND5_Toolbar_Runner.exe) (Windows x64, one file, no installer). All versions: [GitHub Releases](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases).
 
 ## Install with PowerShell
 
@@ -63,6 +52,12 @@ The program needs the variable `AND5_SCRIPTS_HOME` (folder with `AND5_toolbar.xm
 
 To remove the program: delete the folder `%LOCALAPPDATA%\AND5_Toolbar_Runner` and the shortcut `AND5_Toolbar_Runner.lnk` in `shell:startup`.
 
+## UI example
+
+Left or right click on the tray icon. The menu comes from `AND5_toolbar.xml`.
+
+![UI example: tray menu of AND5_Toolbar_Runner](docs/UI_Example.png)
+
 ## Features
 
 - Tray icon (`Shell_NotifyIconW`), tooltip `Andreys TOOLBAR`.
@@ -72,62 +67,38 @@ To remove the program: delete the folder `%LOCALAPPDATA%\AND5_Toolbar_Runner` an
 - An item with `<command>` starts `powershell.exe` as administrator (`runas`).
 - The icon comes back after an Explorer restart (`TaskbarCreated`).
 
-## Tech stack
+## Build
 
-- C17, no C++, no runtime.
-- Win32 API, XmlLite (DTD prohibited), `ShellExecuteExW`.
-- CMake + MSVC (Visual Studio 2022), x64, `/MT`, Unicode, `/W4`.
+Needs Visual Studio 2022 with the C++ desktop workload. Run in Developer PowerShell, in the repository folder:
 
-## AND5_toolbar.xml
-
-Minimal example `AND5_SCRIPTS_HOME\AND5_toolbar.xml`:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<toolbar>
-	<menu>
-		<name>About</name>
-		<icon>AND5_com\toolbar\about.ico</icon>
-		<submenu>
-			<name>About</name>
-			<icon>AND5_com\toolbar\about.ico</icon>
-		</submenu>
-		<submenu>
-			<name>Exit</name>
-			<icon>AND5_com\toolbar\exit.ico</icon>
-		</submenu>
-	</menu>
-	<menu>
-		<name>Separator</name>
-		<icon />
-	</menu>
-	<menu>
-		<name>Task Manager</name>
-		<icon>AND5_com\daily_scripts\Task_Manager.ico</icon>
-		<command>AND5_SCRIPTS_ROOT#AND5_com\daily_scripts\Task_Manager.bat</command>
-	</menu>
-</toolbar>
+```powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
 ```
 
-- `<command>` format: `VARIABLE#relative\path`. Without `VARIABLE#` the path is relative to `%AND5_SCRIPTS_ROOT%`.
-- `<icon>` is relative to `%AND5_SCRIPTS_ROOT%`. It can be empty.
+Result: `bin\AND5_Toolbar_Runner.exe`. One file, no installer.
 
-### Minimum for a working file
+```powershell
+.\bin\AND5_Toolbar_Runner.exe                 # XML from %AND5_SCRIPTS_HOME%
+.\bin\AND5_Toolbar_Runner.exe D:\path\my.xml  # custom XML
+```
 
-- Needed: one `<menu>` with `<name>`. The root tag name is not checked.
-- Not needed: `<icon>`, `<command>`, `<submenu>`.
-- Not allowed: `<!DOCTYPE>` (DTD is prohibited).
-- `<name>Exit</name>` without `<command>` closes the program. `<name>About</name>` without `<command>` shows the About window.
-- An item with a name but no `<command>` (and not About or Exit) is shown, but a click does nothing.
-- If the XML is broken, missing, or has no `<menu>`, the program shows a fallback menu with `About` and `Exit` only.
+| Variable | Purpose |
+|---|---|
+| `AND5_SCRIPTS_ROOT` | Scripts root. Icons and commands are relative to it. |
+| `AND5_SCRIPTS_HOME` | Folder with `AND5_toolbar.xml`. |
 
-Smallest useful file:
+## XML in short
 
 ```xml
 <toolbar>
 	<menu>
-		<name>Task Manager</name>
-		<command>AND5_com\daily_scripts\Task_Manager.bat</command>
+		<name>Task Manager</name>                <!-- Separator, About, Exit are special names -->
+		<icon>AND5_com\daily_scripts\Task_Manager.ico</icon>
+		<command>AND5_SCRIPTS_ROOT#AND5_com\daily_scripts\Task_Manager.bat</command>
+		<submenu>                               <!-- one level only -->
+			<name>About</name>
+		</submenu>
 	</menu>
 	<menu>
 		<name>Exit</name>
@@ -135,47 +106,21 @@ Smallest useful file:
 </toolbar>
 ```
 
-## Environment variables
+- `<command>`: `VARIABLE#relative\path`. Without `VARIABLE#` the path is relative to `%AND5_SCRIPTS_ROOT%`.
+- `<icon>`: relative to `%AND5_SCRIPTS_ROOT%`. Can be empty.
+- Broken or missing XML: fallback menu with `About` and `Exit` only. `<!DOCTYPE>` is not allowed.
 
-| Variable | Purpose |
-|---|---|
-| `AND5_SCRIPTS_ROOT` | Scripts root. Icons and commands are relative to it. |
-| `AND5_SCRIPTS_HOME` | Folder with `AND5_toolbar.xml`. |
+Minimum file rules: [docs/README_FULL.md](docs/README_FULL.md#minimum-for-a-working-file).
 
-The XML path is the first command-line argument. If there is none, it is `%AND5_SCRIPTS_HOME%\AND5_toolbar.xml`.
+## Tech stack
 
-## Source layout
-
-`src\` has `AND5_main.c`, `AND5_config.c`, `AND5_xml.c`, `AND5_icon.c`, `AND5_menu.c`, `AND5_tray.c`, `AND5_exec.c`, `AND5_app.h`, `AND5_app.rc`, `AND5_app.manifest`.
+- C17, no C++, no runtime.
+- Win32 API, XmlLite (DTD prohibited), `ShellExecuteExW`.
+- CMake + MSVC (Visual Studio 2022), x64, `/MT`, Unicode, `/W4`.
 
 ## Program structure
 
 Diagrams of the modules, data model, life cycle, menu click and menu build: [docs/README_FULL.md](docs/README_FULL.md#diagrams).
-
-## Build
-
-Needs Visual Studio 2022 with the C++ desktop workload. Run in Developer PowerShell:
-
-```powershell
-cmake -S F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner -B F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner\build -G "Visual Studio 17 2022" -A x64
-cmake --build F:\DEV_HOME\AI_Projects\AND5_Toolbar_Runner\build --config Release
-```
-
-Result: `bin\AND5_Toolbar_Runner.exe`. One file, no installer.
-
-## Run
-
-```powershell
-AND5_Toolbar_Runner.exe                     # XML from %AND5_SCRIPTS_HOME%
-AND5_Toolbar_Runner.exe D:\path\my.xml      # custom XML
-```
-
-For autostart, put a shortcut in `shell:startup` or use Task Scheduler.
-
-## TODO
-
-- [ ] Single instance (named mutex).
-- [ ] Reload XML without restart.
 
 ## License
 
