@@ -17,9 +17,15 @@ A Windows system tray toolbar. The tray icon opens a menu. The menu is built fro
 
 **Status: working.** Built with MSVC, `/W4`, 0 warnings. Open items: single instance, and XML reload without restart.
 
-## Download
+## 📥 Download
 
-**Latest version: [v2026.11.25](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/tag/v2026.11.25)** - [Download `.exe`](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/latest/download/AND5_Toolbar_Runner.exe) (Windows x64, one file, no installer). All versions: [GitHub Releases](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases).
+You can download the latest stable version of the program on the releases page:
+
+[![Download Latest Release](https://img.shields.io/github/v/release/AndreyNaralchuk/AND5_Toolbar_Runner?style=for-the-badge&label=Download&logo=github)](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/latest)
+
+| Platform | File | Note |
+| :--- | :--- | :--- |
+| **Windows** | [`AND5_Toolbar_Runner.exe`](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/latest/download/AND5_Toolbar_Runner.exe) | Windows 10 and later, x64, one file, no installer |
 
 ## UI example
 
