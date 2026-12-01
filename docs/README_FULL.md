@@ -72,7 +72,7 @@ The toolbar menu of the running program:
 
 ## AND5_toolbar.xml format
 
-File: `AND5_SCRIPTS_HOME\AND5_toolbar.xml`. The icons are next to the scripts: `AND5_SCRIPTS_HOME\AND5_com\toolbar\*.ico`, `AND5_SCRIPTS_HOME\AND5_com\daily_scripts\*.ico`, `AND5_SCRIPTS_HOME\AND5_de\service_scripts\...`.
+File: `AND5_SCRIPTS_HOME\AND5_toolbar.xml`. Example: [`AND5_SCRIPTS_HOME\AND5_toolbar.xml`](../AND5_SCRIPTS_HOME/AND5_toolbar.xml). The icons are next to the scripts: `AND5_SCRIPTS_HOME\AND5_com\toolbar\*.ico`, `AND5_SCRIPTS_HOME\AND5_com\daily_scripts\*.ico`, `AND5_SCRIPTS_HOME\AND5_de\service_scripts\...`.
 
 | Tag | Where | Purpose |
 |---|---|---|
@@ -148,7 +148,7 @@ Smallest useful file:
 
 - XML path: the first command-line argument, else `%AND5_SCRIPTS_HOME%\AND5_toolbar.xml`.
 - Command `AND5_SCRIPTS_ROOT#BIN\tcpview64.exe` → `%AND5_SCRIPTS_ROOT%\BIN\tcpview64.exe`.
-- If there is no tray icon, the built-in icon from the resources is used (`AND5_SCRIPTS_HOME\AND5_com\toolbar\AND5_ok.ico`, put into the exe at build time by `src\AND5_app.rc`).
+- If there is no tray icon, the built-in icon from the resources is used (`src\AND5_ok.ico`, put into the exe at build time by `src\AND5_app.rc`).
 - If `AND5_SCRIPTS_ROOT` is not set, the root is `AND5_SCRIPTS_HOME` (or the XML folder, if the XML is given as an argument). The program also sets `AND5_SCRIPTS_ROOT` for itself, so that `AND5_SCRIPTS_ROOT#...` commands and the scripts find it. Without this the menu shows no icons.
 - In the repository both variables point to one folder: `AND5_SCRIPTS_HOME` in the repository folder. The XML is directly in the scripts root.
 
@@ -172,18 +172,18 @@ AND5_Toolbar_Runner\
 ├── Mermaid_for_VSCode.md            supported Mermaid types
 ├── docs\
 │   ├── README_FULL.md               full description (this file)
-│   ├── UI_Example.png               screenshot of the menu
-│   └── AND5_toolbar_EXAMPLE.xml     example menu
+│   └── UI_Example.png               screenshot of the menu
 ├── bin\
 │   └── AND5_Toolbar_Runner.exe      build result
 ├── example\
 │   └── Procmon64.exe                Sysinternals sample
-├── AND5_SCRIPTS_HOME\               working sample of the scripts root
-│   ├── AND5_toolbar.xml             menu description
-│   ├── AND5_com\                    common scripts and icons
+├── AND5_SCRIPTS_HOME\               working sample of the scripts root. Only AND5_toolbar.xml is in git
+│   ├── AND5_toolbar.xml             menu description, the example menu
+│   ├── AND5_com\                    common scripts and icons (not in git)
 │   │   └── toolbar\                 toolbar scripts and icons
-│   ├── AND5_de\                     development scripts (BMIDE, Eclipse, JD-GUI, SQL)
-│   └── BIN\                         programs (Autoruns, TCP View, Bginfo)
+│   ├── AND5_de\                     development scripts (BMIDE, Eclipse, JD-GUI, SQL) (not in git)
+│   └── BIN\                         programs (Autoruns, TCP View, Bginfo): not in git, their license
+│                                    does not allow it. Download them from Microsoft (see README.md)
 └── src\
     ├── AND5_app.h          common types, constants, prototypes
     ├── AND5_main.c         wWinMain, hidden window, message loop
@@ -195,6 +195,7 @@ AND5_Toolbar_Runner\
     ├── AND5_exec.c         About, Exit, run a command
     ├── AND5_resource.h
     ├── AND5_app.rc         program icon
+    ├── AND5_ok.ico         program icon file (in git, so a clean clone builds)
     └── AND5_app.manifest   Common Controls v6, PerMonitorV2, asInvoker
 ```
 
@@ -468,6 +469,28 @@ To remove the program: delete the folder `%LOCALAPPDATA%\AND5_Toolbar_Runner` an
 | `AND5_xml.c` | Done: `AND5_XmlLoad` with XmlLite, DTD prohibited. If the file is bad, it gives the menu About / Exit and returns `FALSE` |
 
 Tested: Release x64 build without warnings at `/W4`; the exe starts with `AND5_SCRIPTS_HOME\AND5_toolbar.xml`; the menu and the submenus show icons with transparency (screenshots).
+
+### Changes 2026-12-01
+
+- The Sysinternals programs and `7za.exe` in `AND5_SCRIPTS_HOME\BIN` are no longer in git (their license does not allow to give them to others). `README.md` tells how to download them from Microsoft.
+- `README.md` has a warning: every command starts as administrator, the UAC prompt does not show the script.
+- The exe icon is `src\AND5_ok.ico`, so a clean clone builds.
+- No change in the C code.
+
+Tests (MSVC 14.37, `/W4`, 0 warnings). A menu click is a `WM_COMMAND` with the item id to the hidden window:
+
+| Test | Result |
+|---|---|
+| Start with a test XML (item, `Separator`, missing file, group with its own command, `About`, `Exit`, empty `<icon />`) | runs, no message, hidden window |
+| `.ps1` item | runs as administrator, `AND5_SCRIPTS_ROOT` is the XML folder |
+| `.bat` item with `AND5_SCRIPTS_ROOT#`, the own command of a group | runs as administrator |
+| Item with a missing file | message "Executable file is not found" |
+| `About`, `Exit` | About window; exit code 0 |
+| Broken XML, XML with `<!DOCTYPE>` | message "XML file is not loaded", fallback menu About / Exit works |
+| No XML argument and no `AND5_SCRIPTS_HOME` | message "XML file is not found", fallback Exit works |
+| Example `AND5_SCRIPTS_HOME\AND5_toolbar.xml`, item "Task Manager" | Task Manager starts |
+
+Not tested by the script: the look of the menu and the icons, the real UAC prompt (the test process was already elevated).
 
 Next steps:
 

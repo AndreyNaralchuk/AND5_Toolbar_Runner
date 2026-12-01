@@ -33,6 +33,11 @@ Left or right click on the tray icon. The menu comes from `AND5_toolbar.xml`.
 
 ![UI example: tray menu of AND5_Toolbar_Runner](docs/UI_Example.png)
 
+> [!WARNING]
+> This program is made mainly for developers, for their own admin workstation or server.
+> **Every** item with `<command>` starts as administrator (`runas`). The UAC prompt always shows only "Windows PowerShell" from Microsoft, not the script that will run. Any program of the same user that can change the XML file or a script gets administrator rights with your next "Yes". Where UAC does not ask (UAC off, or the built-in Administrator account), it gets them without a question.
+> Keep the XML file and the scripts in a folder that only administrators can change, and do not put programs that do not need administrator rights into the menu.
+
 ## Install with PowerShell
 
 Run in a normal PowerShell window. The script downloads the program to `%LOCALAPPDATA%\AND5_Toolbar_Runner`, adds a shortcut to autostart and starts the program.
@@ -116,7 +121,23 @@ Result: `bin\AND5_Toolbar_Runner.exe`. One file, no installer.
 - `<icon>`: relative to `%AND5_SCRIPTS_ROOT%`. Can be empty.
 - Broken or missing XML: fallback menu with `About` and `Exit` only. `<!DOCTYPE>` is not allowed.
 
+Full example: [`AND5_SCRIPTS_HOME\AND5_toolbar.xml`](AND5_SCRIPTS_HOME/AND5_toolbar.xml).
+
 Minimum file rules: [docs/README_FULL.md](docs/README_FULL.md#minimum-for-a-working-file).
+
+## Third-party programs
+
+The example menu [`AND5_SCRIPTS_HOME\AND5_toolbar.xml`](AND5_SCRIPTS_HOME/AND5_toolbar.xml) starts Sysinternals tools from `AND5_SCRIPTS_HOME\BIN` (`Autoruns64.exe`, `procexp64.exe`, `tcpview64.exe`, `Bginfo64.exe`). These programs are **not in this repository**: their license does not allow to give them to others. Download them from Microsoft and put them into `AND5_SCRIPTS_HOME\BIN`:
+
+```powershell
+$bin = Join-Path $env:AND5_SCRIPTS_HOME 'BIN'
+New-Item -ItemType Directory -Force -Path $bin | Out-Null
+foreach ($name in 'Autoruns64.exe', 'procexp64.exe', 'tcpview64.exe', 'Bginfo64.exe') {
+    Invoke-WebRequest -Uri "https://live.sysinternals.com/$name" -OutFile (Join-Path $bin $name)
+}
+```
+
+Without a file, the menu item shows "Executable file is not found".
 
 ## Tech stack
 
@@ -132,4 +153,4 @@ Diagrams of the modules, data model, life cycle, menu click and menu build: [doc
 
 MIT License. Copyright (c) 2026 Andrey Naralchuk. See [LICENSE](LICENSE).
 
-The MIT License covers the source code of this project. Third-party programs such as `AND5_SCRIPTS_HOME\BIN` and `example` (Sysinternals tools such as Autoruns, Process Explorer, TCPView, Procmon) belong to Microsoft or some other owner and have their own license terms.
+The MIT License covers the source code of this project. Third-party programs that the example menu starts (Sysinternals tools such as Autoruns, Process Explorer, TCPView, BgInfo) belong to Microsoft and have their own license terms. They are not part of this repository (see [Third-party programs](#third-party-programs)).
