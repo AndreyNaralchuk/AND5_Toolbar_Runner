@@ -132,4 +132,4 @@ Diagrams of the modules, data model, life cycle, menu click and menu build: [doc
 
 MIT License. Copyright (c) 2026 Andrey Naralchuk. See [LICENSE](LICENSE).
 
-The MIT License covers the source code of this project. Third-party programs in `AND5_SCRIPTS_HOME\BIN` and `example` (Sysinternals tools such as Autoruns, Process Explorer, TCPView, Procmon) belong to Microsoft and have their own license terms.
+The MIT License covers the source code of this project. Third-party programs such as `AND5_SCRIPTS_HOME\BIN` and `example` (Sysinternals tools such as Autoruns, Process Explorer, TCPView, Procmon) belong to Microsoft or some other owner and have their own license terms.
