@@ -23,9 +23,9 @@ You can download the latest stable version of the program on the releases page:
 
 [![Download Latest Release](https://img.shields.io/github/v/release/AndreyNaralchuk/AND5_Toolbar_Runner?style=for-the-badge&label=Download&logo=github)](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/latest)
 
-| Platform | File | Note |
-| :--- | :--- | :--- |
-| **Windows** | [`AND5_Toolbar_Runner.exe`](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/latest/download/AND5_Toolbar_Runner.exe) | Windows 10 and later, x64, one file, no installer |
+| Platform | File | Size | Note |
+| :--- | :--- | ---: | :--- |
+| **Windows** | [`AND5_Toolbar_Runner.exe`](https://github.com/AndreyNaralchuk/AND5_Toolbar_Runner/releases/latest/download/AND5_Toolbar_Runner.exe) | 145 KB | Windows 10 and later, x64, one file, no installer |
 
 ## UI example
 
